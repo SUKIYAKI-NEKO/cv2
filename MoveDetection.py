@@ -1,11 +1,24 @@
 import cv2
 import numpy as np
 from datetime import datetime
+import os
+
+def Ftime_record()->None:
+    global time_record
+    os.system("cls" if os.name == "nt" else "clear")
+    for i in time_record:
+        print(i)
+    return
 
 def Time()->None:
-    now=datetime()
-    print(now)
-    return
+    global time_record
+    now=datetime.now()
+    if not time_record:
+        time_record.append(now)
+    elif (datetime.now()-time_record[-1]).total_seconds() >= 120:
+        time_record.append(now)
+    else:
+        return
 def MoveDetection(frame,avg,avg_float):
     blur=cv2.blur(frame,(5,5)) #模糊
     diff=cv2.absdiff(avg,blur) #差異
@@ -22,6 +35,7 @@ def MoveDetection(frame,avg,avg_float):
 
 def OpenTheCamera() ->None:
     detect=False
+    check=False
     cap=cv2.VideoCapture(0)
     print(cap.isOpened())
     width=cap.get(cv2.CAP_PROP_FRAME_WIDTH)
@@ -36,6 +50,7 @@ def OpenTheCamera() ->None:
         contours,avg=MoveDetection(frame,avg,avg_float)
         if detect is True :cv2.drawContours(frame,contours,-1,(0,255,255),2)
         if(contours and detect ):
+            Time()
             text="Warning!"
             cv2.putText(frame,text,(30,80),cv2.FONT_HERSHEY_SIMPLEX,2.5,(0,0,255),1,cv2.LINE_AA)
         cv2.imshow('nowframe',frame)
@@ -44,6 +59,9 @@ def OpenTheCamera() ->None:
             break
         if key == ord('p'):
             detect=not detect
+        if key == ord('c'):
+            detect=False
+            Ftime_record()
     cap.release()
     return
 
@@ -51,5 +69,8 @@ def main() -> None:
     OpenTheCamera()
     cv2.destroyAllWindows()
     return
+
+
 if __name__ == "__main__":
+    time_record=[]
     main()
